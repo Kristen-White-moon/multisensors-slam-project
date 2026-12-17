@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from track_vio.inertial_baseline import BaselineResult
-from track_vio.experiment_output import score_run
+from track_vio.experiments.experiment_output import score_run
 from slam_platform import write_tum
 
 

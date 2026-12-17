@@ -1,14 +1,5 @@
-# 多种子复跑缓存。保留复绘正式图表所需的原始局部位姿。
-/repeat/seed*.npz
-/validation/seed*.npz
-!/validation/seed0.npz
-/validation/*.tum
-
-# 历史消融保留汇总表与报告引用的失败轨迹。
-/ablation/*
-!/ablation/summary.csv
-!/ablation/imu_off.tum
-/baseline_ablation/*
-!/baseline_ablation/summary.csv
-/comparison/*
-!/comparison/summary.csv
+# 本地复跑产物及精简前的归档
+/_archive/
+/_runs/
+/figures/
+/est_*.tum

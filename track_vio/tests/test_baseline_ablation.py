@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from track_vio.baseline_ablation import compare
+from track_vio.experiments.validate_dense import compare
 from track_vio.tight_coupled import PROJECT, _imu_sample_windows, _preintegrate_windows
 from track_vio.visual_imu_ba import replay, solve_window, visual_windows
 from track_vio.vio_factors import numerical_jacobian

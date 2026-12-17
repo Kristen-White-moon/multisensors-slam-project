@@ -58,7 +58,7 @@ $$
 
 ## 实验与评价
 
-全组总表使用 `data/loop_seed0`。补充实验固定真值轨迹、地图和采样时钟，使用种子 0 至 9 改变传感器噪声。种子 0 参与过算法调试。另用种子 10 至 19 复核回环策略，这批结果只计入回环对照。每个种子先独立评分，再计算 10 组均值和样本标准差。两组均值之差除以对照组均值，得到相对降幅。
+全组总表使用 `data/loop_seed0`。在仓库根目录执行 `python -B -m track_vio.run_experiments --suite all --jobs 4 --no-log` 可复跑本章 E4、E5 和补充回环对照，环境与可选的 SciPy 复核见[复现说明](../track_vio/README.md)。补充实验固定真值轨迹、地图和采样时钟，使用种子 0 至 9 改变传感器噪声。种子 0 参与过算法调试。另用种子 10 至 19 复核回环策略，这批结果只计入回环对照。每个种子先独立评分，再计算 10 组均值和样本标准差。两组均值之差除以对照组均值，得到相对降幅。
 
 按 Zhang 和 Scaramuzza [3] 对全程误差和相对误差的区分，使用平台 `slam_platform.evaluate` 在共享世界系下评分，不做后验对齐。ATE 是平面位置误差的均方根。RPE 比较间隔 1 s 的两帧在各自起始机体系中的相对位移，再取误差的均方根。两项单位均为米。
 
@@ -76,7 +76,7 @@ $$
 
 ![左图的关键帧误差重合，右图展示中间帧的改善，单位为毫米](figures/c_e4_frames.png)
 
-[分帧统计](../track_vio/validation/summary.csv) · [关键帧核对](../track_vio/validation/endpoints.csv) · [逐次结果](../track_vio/validation/runs.csv)
+[分帧统计](../track_vio/results/summary.csv) · [关键帧核对](../track_vio/results/checks.csv) · [逐次结果](../track_vio/results/e4_runs.csv)
 
 ### E4 · 纯视觉与视觉惯性
 
@@ -135,7 +135,7 @@ $$
 
 ![上图为种子 0 的逐时位置误差，下图为 20 个种子的 ATE 和 RPE，虚线分隔两批实验](figures/c_e4_loops.png)
 
-[补充种子逐次结果](../track_vio/validation/extra_loops.csv) · [补充种子汇总](../track_vio/validation/extra_summary.csv) · [视觉基线核对](../track_vio/validation/verification.csv) · [E4 共享序列](../track_vio/e4/summary.csv) · [正式轨迹逐窗记录](../track_vio/e4/tight_vio_known_bias_windows.csv)
+[20 组逐次结果](../track_vio/results/e4_runs.csv) · [各组汇总](../track_vio/results/summary.csv) · [视觉基线与回环核对](../track_vio/results/checks.csv) · [E4 共享序列](../track_vio/results/e4.csv)
 
 ### E5 · IMU 频率与零偏
 
@@ -162,12 +162,12 @@ Eckenhoff 等 [5] 在表 I 中研究了 IMU 频率对预积分表现的影响。
 
 ![上排为采样频率，下排为零偏处理方式。浅线连接同一噪声种子，深色菱形表示均值](figures/c_e5_repeats.png)
 
-[补偿前后逐帧核对](../track_vio/repeat/bias_check.csv) · [E5 共享序列](../track_vio/e5/summary.csv) · [逐次指标与零偏估计](../track_vio/repeat/runs.csv) · [均值和标准差](../track_vio/repeat/summary.csv)
+[补偿前后逐帧核对](../track_vio/results/checks.csv) · [E5 共享序列](../track_vio/results/e5.csv) · [逐次指标与零偏估计](../track_vio/results/e5_runs.csv) · [均值和标准差](../track_vio/results/summary.csv)
 
 ## 交叉复核与失败案例
 
-- **真值与数值检查。** 只保留给定的初始位姿，屏蔽其余真值位姿和地图后运行融合求解，结束后再用单独保存的真值评分。中心差分检验联合残差雅可比，并逐项核对开关 IMU 前后的视觉残差和雅可比。另用 SciPy 复算第 6 章的 61 个局部窗口。B 默认设置下最大关键帧位置差为 24.55 mm，将复核副本的迭代上限增至 50 次后降至 0.57 mm。[逐窗交叉复核](../track_vio/ba_check.csv)
-- **视觉退化。** 早期消融移除 IMU 后只保留重投影。种子 0 的 138.5 至 138.6 s 两帧只观测到同一个路标，真实位移约 0.100 m，[旧结果](../track_vio/ablation/imu_off.tum)跳变 13.513 m。恢复 B 的帧间视觉约束后，纯视觉局部 BA 估计位移为 0.067 m。旧结果仅用于分析退化。
+- **真值与数值检查。** 只保留给定的初始位姿，屏蔽其余真值位姿和地图后运行融合求解，结束后再用单独保存的真值评分。中心差分检验联合残差雅可比，并逐项核对开关 IMU 前后的视觉残差和雅可比。另用 SciPy 复算第 6 章的 61 个局部窗口。B 默认设置下最大关键帧位置差为 24.55 mm，将复核副本的迭代上限增至 50 次后降至 0.57 mm。[逐窗交叉复核](../track_vio/results/ba_check.csv)
+- **视觉观测不足。** 种子 0 在 138.5 至 138.6 s 的两帧只观测到同一个路标。真实位移为 0.1000 m，纯视觉局部 BA 估计为 0.0674 m，局部 VIO 为 0.0985 m。相邻帧的惯性测量补充了弱视觉约束下的短时运动信息。复跑 E4 后可在 `track_vio/_runs/e4/visual_ba.tum` 和 `track_vio/_runs/e4/vio_local.tum` 核对这两帧。
 - **回环误差。** 无噪声序列上，正式方案 ATE 为 0.00895 m，RPE 为 0.00046 m。种子 0 上，位置误差峰值为 0.275 m，出现在 162.2 s。种子 15 上，自主回环后的 ATE 比局部轨迹高 0.2255 m，说明通过几何验证的回环仍可能拉偏轨迹。
 - **零偏标定。** 种子 1 和 5 下，x 轴加速度计零偏估计为 0.03161 和 0.02763 m/s²，低于注入值 0.05000 m/s²。对应 ATE 为 1.771 和 2.789 m。离线标定使用整段视觉轨迹，仍无法跟踪时变零偏。E5 六种配置共 3,660 个局部窗口均达到停止条件，不补偿组依然有大幅漂移。
 
